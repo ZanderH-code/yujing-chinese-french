@@ -33,7 +33,7 @@
     btn._speakTimer = window.setTimeout(() => btn.classList.remove('speaking'), 900);
   }
 
-  function playFile(text, lang) {
+  function playFile(text, lang, onFail) {
     const url = audioUrl(lang, text);
     if (!url) return false;
     try {
@@ -41,7 +41,9 @@
       audioEl.src = url;
       audioEl.currentTime = 0;
       const p = audioEl.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { if (onFail) onFail(); });
+      }
       return true;
     } catch (err) {
       return false;
@@ -65,7 +67,12 @@
 
   function speak(text, lang, btn) {
     markPlaying(btn);
-    if (playFile(text, lang)) return;
+    // 先试预生成音频；被浏览器拦住（自动播放策略）或没有这条音频时，退回系统语音
+    if (playFile(text, lang, () => ttsSpeak(text, lang))) return;
+    ttsSpeak(text, lang);
+  }
+
+  function ttsSpeak(text, lang) {
     if (!canSpeak) { toast('这台设备没有可用的发音，试试换个浏览器'); return; }
     try {
       speechSynthesis.cancel();
