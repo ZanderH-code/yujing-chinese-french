@@ -10,10 +10,43 @@
     trap: 'var(--amber-soft)', only: 'var(--purple-soft)'
   };
 
-  /* ================= 语音 ================= */
+  /* ================= 语音 =================
+     优先播放预生成音频（tools/make_audio.py 产出，audio.js 是查表）
+     找不到音频或播放失败时，才退回浏览器自带的语音合成 */
   const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   let voices = [];
   const warned = {};
+
+  const audioEl = document.getElementById('player') || new Audio();
+  audioEl.preload = 'auto';
+
+  function audioUrl(lang, text) {
+    if (typeof AUDIO_MAP === 'undefined') return null;
+    const key = (lang.indexOf('zh') === 0 ? 'zh' : 'fr') + '|' + text;
+    return AUDIO_MAP[key] || null;
+  }
+
+  function markPlaying(btn) {
+    if (!btn || !btn.classList) return;
+    btn.classList.add('speaking');
+    window.clearTimeout(btn._speakTimer);
+    btn._speakTimer = window.setTimeout(() => btn.classList.remove('speaking'), 900);
+  }
+
+  function playFile(text, lang) {
+    const url = audioUrl(lang, text);
+    if (!url) return false;
+    try {
+      audioEl.pause();
+      audioEl.src = url;
+      audioEl.currentTime = 0;
+      const p = audioEl.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
 
   function loadVoices() { if (canSpeak) voices = speechSynthesis.getVoices() || []; }
   if (canSpeak) {
@@ -30,8 +63,10 @@
       || voices.find((v) => norm(v).indexOf(base) === 0);
   }
 
-  function speak(text, lang) {
-    if (!canSpeak) { toast('这个浏览器不支持语音合成'); return; }
+  function speak(text, lang, btn) {
+    markPlaying(btn);
+    if (playFile(text, lang)) return;
+    if (!canSpeak) { toast('这台设备没有可用的发音，试试换个浏览器'); return; }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -54,7 +89,7 @@
   /* 全局试听按钮 */
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-play]');
-    if (b) speak(b.dataset.play, b.dataset.lang || 'fr-FR');
+    if (b) speak(b.dataset.play, b.dataset.lang || 'fr-FR', b);
   });
 
   /* ================= 详情抽屉 ================= */
@@ -188,7 +223,7 @@
   ).join('');
   toneList.addEventListener('click', (e) => {
     const row = e.target.closest('.tone-row');
-    if (row) speak(TONES[Number(row.dataset.i)].t, 'zh-CN');
+    if (row) speak(TONES[Number(row.dataset.i)].t, 'zh-CN', row.querySelector('.tone-char') || row);
   });
 
   /* ================= ④ 拼写解码 ================= */
@@ -231,7 +266,7 @@
 
   function quizPlay() {
     const q = quiz.list[quiz.idx];
-    if (q) speak(q[quiz.answer].t, quizLang(q));
+    if (q) speak(q[quiz.answer].t, quizLang(q), $('#quizPlay'));
   }
 
   function quizStart() {

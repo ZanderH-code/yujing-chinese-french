@@ -1,18 +1,42 @@
 # 语镜 · 中文 ⇄ 法语 发音对照（第 1 板块：发音）
 
-纯静态网站，无构建、无依赖、无外部请求。直接打开 index.html 即可。
+纯静态网站，无构建、无框架、无外部请求。直接打开 index.html 即可。
+
+在线版：https://zanderh-code.github.io/yujing-chinese-french/
 
 ## 运行
 
     cd ~/yujing
     python3 -m http.server 8123      # 然后浏览器打开 http://localhost:8123
 
+注意：`file://` 直接双击打开时，部分浏览器不允许读取同目录的音频文件，用上面的本地服务器最稳。
+
 ## 文件
 
 - index.html   页面结构（5 个板块 + 占位）
 - styles.css   视觉样式（暖纸色、宋体标题、移动端适配）
-- data.js      全部内容数据（音系表、对照卡、声调、拼写规则、练习题）
-- app.js       交互：标签切换、筛选、详情抽屉、语音合成、听辨练习
+- data.js      内容数据（音系表、对照卡、声调、拼写规则、练习题）
+- audio.js     音频查表（自动生成，不要手改）
+- audio/       148 条预生成发音 mp3
+- app.js       交互：标签切换、筛选、详情抽屉、音频播放、听辨练习
+- tools/       音频生成工具（NLP 之外的唯一“构建”步骤）
+
+## 声音是怎么来的
+
+网页优先播放 `audio/` 里的预生成 mp3；查不到对应音频时，才退回浏览器自带的语音合成。
+预生成音频用微软 Edge 神经语音批量合成（中文 Xiaoxiao，法语 Denise），再用 ffmpeg
+去掉首尾静音、统一成 24 kHz 单声道 40 kbps。这样在任何手机浏览器上都能出声，
+不依赖设备是否装了法语/中文语音包。
+
+重新生成（data.js 改了例词之后）：
+
+    python3 -m venv ~/ttsenv && ~/ttsenv/bin/pip install edge-tts
+    python3 tools/make_audio.py           # 只补新增的
+    python3 tools/make_audio.py --force   # 全部重做
+
+`tools/extract_texts.js` 负责从 data.js 里抽出所有需要发音的文本，
+`tools/make_audio.py` 逐条合成、剪辑并重写 `audio.js`。换成真人录音时，
+只要保持“键 → 文件路径”的表不变，把 mp3 换掉即可。
 
 ## 板块
 
@@ -21,11 +45,6 @@
 3. 声调与语调 五度标记的声调曲线 + 变调规则；法语节奏组重音与陈述/疑问语调
 4. 拼写解码   法语字母组合 → 音标（元音组合、辅音、词尾哑音、连诵）
 5. 听辨练习   8 题二选一，随机抽题、即时反馈、计分结算
-
-## 声音
-
-用浏览器自带的 Web Speech API（speechSynthesis），中文用 zh-CN、法语用 fr-FR 语音包。
-没有语音包的设备会提示一次并用默认声音试读。换成真人录音时只需改 app.js 里的 speak()。
 
 ## 记音约定
 
@@ -37,4 +56,4 @@
 - 词汇对照（同源词 / 假朋友）
 - 语法对比（冠词、量词、语序、时态）
 - 情景句型
-- 真人音频、跟读录音对比
+- 真人录音替换 TTS、跟读录音对比

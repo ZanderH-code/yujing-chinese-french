@@ -121,6 +121,8 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 40px}
 .say{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:13px;padding:10px 12px;cursor:pointer;transition:all .16s;min-width:0}
 .say:hover{border-color:var(--line-2);box-shadow:0 6px 18px -12px rgba(0,0,0,.3)}
 .say:hover .tri{background:var(--ink);color:#fff}
+.say.speaking{border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,69,45,.12)}
+.say.speaking .tri{background:var(--accent);color:#fff}
 .say-lang{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
 .say.zh .say-lang{background:var(--accent)}
 .say.fr .say-lang{background:var(--indigo)}
@@ -188,6 +190,8 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 40px}
 .quiz-stage{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0 18px}
 .quiz-play{width:88px;height:88px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);display:grid;place-items:center;cursor:pointer;box-shadow:0 14px 30px -14px rgba(27,26,33,.7);transition:transform .15s,background .15s}
 .quiz-play:hover{transform:scale(1.04);background:var(--accent)}
+.quiz-play.speaking{background:var(--accent)}
+.tone-row.speaking,.tone-row .tone-char.speaking{color:var(--accent)}
 .quiz-play:active{transform:scale(.97)}
 .quiz-play svg{fill:currentColor}
 .quiz-hint{margin:0;font-size:14px;color:var(--ink-2);text-align:center}
@@ -249,6 +253,8 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 40px}
 .sh-hint b{display:block;font-size:11.5px;letter-spacing:.1em;color:var(--ink-3);margin-bottom:3px}
 .sh-tags{display:flex;flex-wrap:wrap;gap:6px}
 .sh-tagbtn{border:1px solid var(--line-2);background:transparent;border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer}
+
+#player{display:none}
 
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:rgba(27,26,33,.93);color:#fff;font-size:13.5px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:90;max-width:86vw;text-align:center}
