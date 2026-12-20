@@ -305,6 +305,13 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 40px}
 .pattern-card p{font-size:12px;color:var(--ink-2);margin:4px 0 3px;line-height:1.5}
 .pattern-example{font-family:var(--ipa),var(--sans);font-size:12px;color:var(--ink-3)}
 .pattern-empty{font-size:12px;color:var(--ink-3);padding:4px 0}
+.corpus-regen{border:1px solid var(--line-2);background:transparent;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--ink-2);transition:all .15s}
+.corpus-regen:hover{border-color:var(--indigo);color:var(--indigo)}
+.corpus-caution{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--amber);background:var(--amber-soft);border-radius:10px;padding:8px 11px}
+.corpus-state.is-ai{background:var(--indigo-soft);color:var(--indigo)}
+.corpus-state.is-loading{background:var(--indigo-soft);color:var(--indigo)}
+.corpus-state.is-error{background:var(--accent-soft);color:var(--accent)}
+.src-ai{color:var(--ink-3)}
 .corpus-source{margin-top:12px;font-size:11.5px;line-height:1.5}
 .corpus-source a{color:var(--indigo);text-decoration:none}
 .corpus-source a:hover{text-decoration:underline}
@@ -366,6 +373,8 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 40px}
   .context-chip{padding:6px 8px;font-size:12px}
   .corpus-entries{grid-template-columns:1fr}
   .corpus-result-title{font-size:18px}
+  .corpus-actions{flex-wrap:wrap}
+  .corpus-actions button{flex:1 1 auto}
   .quiz{padding:18px 15px;border-radius:18px}
   .quiz-options{grid-template-columns:1fr}
   .sheet{top:auto;left:0;right:0;width:100%;max-height:82vh;border-radius:20px 20px 0 0;transform:translateY(103%)}

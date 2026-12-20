@@ -226,13 +226,13 @@
       <div>
         <p class="eyebrow">板块二 · 你的法语</p>
         <h2>把脑子里的那句话，变成你会说的法语。</h2>
-        <p class="sub">先记住你真正想表达的意思，再选法语里的说法和语气。写进语料库后，下次就能直接找回来。</p>
+        <p class="sub">写下中文意思，按你的场合挑语气，得到一句能直接说出口的法语。不满意就改，改完存进语料库，下次直接用。</p>
         <div class="voice-basis"><b>你的语气基准</b><span>正式场合礼貌、温柔、克制；朋友聚会活泼、大胆、放得开。每条表达都可以自己改。</span></div>
       </div>
     </div>
 
     <div class="corpus-layout">
-      <section class="corpus-compose" aria-label="表达转换">
+      <section class="corpus-compose" aria-label="输入中文">
         <div class="corpus-compose-top">
           <span class="corpus-step">01 / 你的原意</span>
           <span class="local-mark">只保存在这台设备</span>
@@ -248,6 +248,7 @@
           <span>试试</span>
           <button class="corpus-example" data-example="我有时候会叫我的猫“小臭猫”：它淘气得让我头疼，但我又特别喜欢它。">小臭猫</button>
           <button class="corpus-example" data-example="今天天儿可真冷啊，我想吃点热乎的东西！">天冷，想吃热乎的</button>
+          <button class="corpus-example" data-example="好久没见了，你最近怎么样啊">好久不见</button>
         </div>
       </section>
 
@@ -258,12 +259,14 @@
         </div>
         <div class="corpus-result-title" id="corpusResultTitle">先写下原意</div>
         <div class="corpus-french-wrap">
-          <textarea id="corpusFrench" rows="3" placeholder="匹配到语料后会显示表达；也可以在这里自己写。" aria-label="可编辑的法语表达"></textarea>
+          <textarea id="corpusFrench" rows="3" placeholder="写下中文后，这里会出现法语；你也可以自己改。" aria-label="可编辑的法语表达"></textarea>
           <button class="corpus-play" id="corpusPlay" aria-label="播放法语发音">▶</button>
         </div>
-        <p class="corpus-register" id="corpusRegister">表达会按场合调整。这里先放入几条可体验的个人语料。</p>
+        <p class="corpus-register" id="corpusRegister">表达会按场合调整。</p>
+        <p class="corpus-caution" id="corpusCaution" hidden></p>
         <div class="corpus-actions">
-          <button class="corpus-save" id="corpusSave">保存到我的语料</button>
+          <button class="corpus-save" id="corpusSave">存进我的语料</button>
+          <button class="corpus-regen" id="corpusRegen">换一种说法</button>
           <button class="corpus-delete" id="corpusDelete" hidden>删除这条</button>
         </div>
         <div class="corpus-patterns" id="corpusPatterns"></div>
@@ -276,11 +279,11 @@
         <div><span class="corpus-step">03 / 越用越像你</span><h3>我的表达</h3></div>
         <span class="corpus-count" id="corpusCount">0 条</span>
       </div>
-      <p class="sub">语料保存在当前浏览器的本地空间。你可以改法语、保留常用说法，或删掉不再想用的条目。</p>
+      <p class="sub">存下来的表达保存在当前浏览器里，随时点开改写或删掉。</p>
       <div class="corpus-entries" id="corpusEntries"></div>
     </section>
 
-    <p class="footnote">当前原型会自动匹配已收录的示例。没命中的新句子可以直接写法语并保存；接入真正理解上下文的 AI 生成需要后续加服务端接口。</p>
+    <p class="footnote">法语由 Cloudflare Workers AI 生成（免费额度内），表达经你确认后再存进个人语料。生成结果仅供学习参考，正式文件里请再核一遍。</p>
   </section>
 
   <!-- 后续板块占位 -->
