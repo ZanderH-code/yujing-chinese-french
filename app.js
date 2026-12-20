@@ -379,6 +379,7 @@
   let view = null;      // 当前显示的 variant
   let genToken = 0;
   let genTimer = 0;
+  let elapsedTimer = 0;
   let aiBusy = false;
 
   function readCorpus() {
@@ -516,8 +517,14 @@
     if (!zh || zh.length < 2) return;
     const token = ++genToken;
     aiBusy = true;
-    setState('生成中…', 'is-loading');
-    $('#corpusResultTitle').textContent = '正在按「' + ((CORPUS_CONTEXTS.find((c) => c.id === ctx) || {}).label || '') + '」的语气写…';
+    const started = Date.now();
+    window.clearInterval(elapsedTimer);
+    setState('生成中… 0s', 'is-loading');
+    elapsedTimer = window.setInterval(() => {
+      if (token !== genToken) { window.clearInterval(elapsedTimer); return; }
+      setState('生成中… ' + Math.round((Date.now() - started) / 1000) + 's', 'is-loading');
+    }, 1000);
+    $('#corpusResultTitle').textContent = '正在按「' + ((CORPUS_CONTEXTS.find((c) => c.id === ctx) || {}).label || '') + '」的语气写…（约十秒）';
 
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), 30000);
@@ -529,6 +536,7 @@
       signal: ctrl.signal
     }).then((r) => r.json()).then((json) => {
       window.clearTimeout(timer);
+      window.clearInterval(elapsedTimer);
       if (token !== genToken) return;
       aiBusy = false;
       if (!json || !json.ok || !json.data || !json.data.variants || !json.data.variants.length) {
@@ -547,6 +555,7 @@
       show();
     }).catch((err) => {
       window.clearTimeout(timer);
+      window.clearInterval(elapsedTimer);
       if (token !== genToken) return;
       aiBusy = false;
       const timeout = err && err.name === 'AbortError';
