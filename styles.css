@@ -288,6 +288,8 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 40px}
 #corpusFrench{min-height:100px;padding-right:51px;font-family:var(--ipa),var(--sans);font-size:17px;color:#203d75}
 .corpus-play{position:absolute;right:8px;top:8px;width:34px;height:34px;border:0;border-radius:50%;background:var(--indigo);color:white;font-size:12px;cursor:pointer;transition:transform .15s,background .15s}
 .corpus-play:hover{background:var(--accent);transform:scale(1.05)}
+.is-loading{opacity:.45;animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.9}}
 .corpus-register{margin:9px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
 .corpus-actions{display:flex;align-items:center;gap:9px;margin-top:13px}
 .corpus-save,.corpus-delete{border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;transition:all .15s}

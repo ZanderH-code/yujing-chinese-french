@@ -1,6 +1,7 @@
 /* 语镜 · 法语表达生成 Worker
    Cloudflare Workers + Workers AI（binding: AI）
-   POST / { zh, context } → { ok, model, data } */
+   POST / { zh, context } → { ok, model, data }
+   POST /api/tts { text } → audio/mpeg（法语朗读，按文本缓存 30 天） */
 
 const ALLOW = ['https://zanderh-code.github.io', 'http://localhost:8123', 'http://127.0.0.1:8123'];
 const MODEL = '@cf/qwen/qwen3.8-27b';
@@ -121,6 +122,37 @@ function clean(raw) {
   return out;
 }
 
+/* 法语朗读：短句转 mp3，按文本缓存 30 天，避免重复消耗 */
+async function tts(text) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 220);
+  if (!clean) throw new Error('empty text');
+
+  const key = new Request('https://tts.yujing.local/fr?q=' + encodeURIComponent(clean));
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  const url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fr&ttsspeed=0.9&q=' + encodeURIComponent(clean);
+  const upstream = await fetch(url, {
+    headers: {
+      'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+      'referer': 'https://translate.google.com/'
+    }
+  });
+  if (!upstream.ok || !upstream.body) throw new Error('tts upstream ' + upstream.status);
+
+  const resp = new Response(upstream.body, {
+    status: 200,
+    headers: {
+      'content-type': 'audio/mpeg',
+      'cache-control': 'public, max-age=2592000',
+      'access-control-allow-origin': '*'
+    }
+  });
+  await cache.put(key, resp.clone());
+  return resp;
+}
+
 export default {
   async fetch(request, env) {
     try {
@@ -136,16 +168,25 @@ export default {
 };
 
 async function handle(request, env) {
+  const path = new URL(request.url).pathname.replace(/\/+$/, '');
   const origin = request.headers.get('Origin') || '';
   const ok = origin === '' || origin === 'null' || ALLOW.indexOf(origin) >= 0;
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(ok ? origin : '') });
   if (!ok) return out({ ok: false, error: 'origin not allowed' }, 403, '');
-  if (request.method === 'GET') return out({ ok: true, model: MODEL }, 200, origin);
+  if (request.method === 'GET') return out({ ok: true, model: MODEL, tts: true }, 200, origin);
   if (request.method !== 'POST') return out({ ok: false, error: 'method not allowed' }, 405, origin);
 
   let body = null;
   try { body = await request.json(); } catch (e) { body = null; }
   if (!body) return out({ ok: false, error: 'invalid json' }, 400, origin);
+
+  if (path === '/api/tts') {
+    try {
+      return await tts(body.text);
+    } catch (e) {
+      return out({ ok: false, error: 'tts failed', detail: String(e).slice(0, 160) }, 502, origin);
+    }
+  }
 
   const zh = String(body.zh || '').trim();
   if (!zh) return out({ ok: false, error: 'missing zh' }, 400, origin);

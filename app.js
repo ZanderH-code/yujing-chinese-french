@@ -11,14 +11,17 @@
   };
 
   /* ================= 语音 =================
-     优先播放预生成音频（tools/make_audio.py 产出，audio.js 是查表）
-     找不到音频或播放失败时，才退回浏览器自带的语音合成 */
+     1) audio.js 里预生成的 mp3
+     2) 没有预录音频的法语句子 → 请求 TTS Worker 现生成，按文本缓存
+     3) 都不行 → 浏览器自带语音合成 */
   const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   let voices = [];
   const warned = {};
 
+  const TTS_URL = 'https://yujing-tts.yujing-fr.workers.dev';
   const audioEl = document.getElementById('player') || new Audio();
   audioEl.preload = 'auto';
+  const ttsCache = new Map();
 
   function audioUrl(lang, text) {
     if (typeof AUDIO_MAP === 'undefined') return null;
@@ -33,9 +36,7 @@
     btn._speakTimer = window.setTimeout(() => btn.classList.remove('speaking'), 900);
   }
 
-  function playFile(text, lang, onFail) {
-    const url = audioUrl(lang, text);
-    if (!url) return false;
+  function playUrl(url, onFail) {
     try {
       audioEl.pause();
       audioEl.src = url;
@@ -65,15 +66,8 @@
       || voices.find((v) => norm(v).indexOf(base) === 0);
   }
 
-  function speak(text, lang, btn) {
-    markPlaying(btn);
-    // 先试预生成音频；被浏览器拦住（自动播放策略）或没有这条音频时，退回系统语音
-    if (playFile(text, lang, () => ttsSpeak(text, lang))) return;
-    ttsSpeak(text, lang);
-  }
-
   function ttsSpeak(text, lang) {
-    if (!canSpeak) { toast('这台设备没有可用的发音，试试换个浏览器'); return; }
+    if (!canSpeak) { toast('这句暂时没有音频'); return; }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -91,6 +85,36 @@
     } catch (err) {
       toast('这台设备暂时不能播放语音');
     }
+  }
+
+  function remoteTts(text, lang, btn) {
+    if (btn && btn.classList) btn.classList.add('is-loading');
+    fetch(TTS_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: text })
+    }).then((r) => {
+      if (!r.ok) throw new Error('tts ' + r.status);
+      return r.blob();
+    }).then((blob) => {
+      const url = URL.createObjectURL(blob);
+      ttsCache.set(text, url);
+      playUrl(url, () => ttsSpeak(text, lang));
+    }).catch(() => {
+      ttsSpeak(text, lang);
+    }).finally(() => {
+      if (btn && btn.classList) btn.classList.remove('is-loading');
+    });
+  }
+
+  function speak(text, lang, btn) {
+    markPlaying(btn);
+    const zh = lang.indexOf('zh') === 0;
+    const local = audioUrl(lang, text);
+    if (local) { playUrl(local, () => ttsSpeak(text, lang)); return; }
+    if (zh) { ttsSpeak(text, lang); return; }
+    if (ttsCache.has(text)) { playUrl(ttsCache.get(text), () => ttsSpeak(text, lang)); return; }
+    remoteTts(text, lang, btn);
   }
 
   /* 全局试听按钮 */
