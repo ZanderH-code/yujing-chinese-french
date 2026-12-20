@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>语镜 · 中文 ⇄ 法语 发音对照</title>
+<meta name="description" content="用母语当镜子学外语：普通话与法语的音系地图、易混陷阱、声调与语调、拼写解码与听辨练习。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand">
+      <span class="brand-mark">语镜</span>
+      <span class="brand-sub">中文 ⇄ 法语 · 发音对照</span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="板块">
+      <button class="tab is-on" data-tab="map">音系地图</button>
+      <button class="tab" data-tab="bridge">对照与陷阱</button>
+      <button class="tab" data-tab="tone">声调与语调</button>
+      <button class="tab" data-tab="spell">拼写解码</button>
+      <button class="tab" data-tab="quiz">听辨练习</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">板块一 · 发音</p>
+  <h1>从你已经会的声音，<br>走到还不会的声音。</h1>
+  <p class="lede">把普通话和法语并排放在一张桌子上：哪些音可以直接搬过去，哪些是「长得像、其实不是」，哪些必须从零开始练。先看地图，再拆陷阱，最后用耳朵验收。</p>
+  <div class="hero-stats">
+    <div class="stat"><b>21</b><span>中文声母</span></div>
+    <div class="stat"><b>35</b><span>中文韵母</span></div>
+    <div class="stat"><b>4+1</b><span>声调</span></div>
+    <div class="stat"><b>17+16</b><span>法语辅音 + 元音</span></div>
+    <div class="stat stat-hi"><b>9</b><span>几乎不用学的音</span></div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ① 音系地图 -->
+  <section class="panel is-on" id="panel-map">
+    <div class="panel-head">
+      <div>
+        <h2>音系地图</h2>
+        <p class="sub">点任意一个音，看它怎么发、在法语里对应谁。颜色表示「对你的母语耳朵来说」它的难度。</p>
+      </div>
+    </div>
+
+    <div class="free-list">
+      <span class="free-label">先收下这九个，几乎零成本：</span>
+      <span class="free-pills">
+        <button class="pill" data-play="ma" data-lang="zh-CN">m</button>
+        <button class="pill" data-play="na" data-lang="zh-CN">n</button>
+        <button class="pill" data-play="fa" data-lang="zh-CN">f</button>
+        <button class="pill" data-play="sa" data-lang="zh-CN">s</button>
+        <button class="pill" data-play="la" data-lang="zh-CN">l</button>
+        <button class="pill" data-play="mi" data-lang="zh-CN">i</button>
+        <button class="pill" data-play="bu" data-lang="zh-CN">u</button>
+        <button class="pill" data-play="ta" data-lang="zh-CN">a</button>
+        <button class="pill" data-play="nü" data-lang="zh-CN">ü</button>
+      </span>
+    </div>
+
+    <div class="filters" id="mapFilters" role="group" aria-label="筛选">
+      <button class="chip is-on" data-tag="all">全部</button>
+      <button class="chip" data-tag="same">可直接迁移</button>
+      <button class="chip" data-tag="near">近似</button>
+      <button class="chip" data-tag="trap">易混陷阱</button>
+      <button class="chip" data-tag="only">单语独有</button>
+    </div>
+
+    <div class="maps">
+      <article class="map-card" data-lang="zh">
+        <header class="map-head">
+          <h3>普通话 · 声母</h3>
+          <span class="map-count">21</span>
+        </header>
+        <div class="grid" id="gridZhInitials"></div>
+      </article>
+      <article class="map-card" data-lang="fr">
+        <header class="map-head">
+          <h3>法语 · 辅音</h3>
+          <span class="map-count">21</span>
+        </header>
+        <div class="grid" id="gridFrConsonants"></div>
+      </article>
+      <article class="map-card" data-lang="zh">
+        <header class="map-head">
+          <h3>普通话 · 韵母</h3>
+          <span class="map-count">35</span>
+        </header>
+        <div class="grid" id="gridZhFinals"></div>
+      </article>
+      <article class="map-card" data-lang="fr">
+        <header class="map-head">
+          <h3>法语 · 元音</h3>
+          <span class="map-count">16</span>
+        </header>
+        <div class="grid" id="gridFrVowels"></div>
+      </article>
+    </div>
+    <p class="footnote">法语元音 16 = 口腔元音 12 + 鼻化元音 4。现代法语里 /ɑ/ 与 /a/、/œ̃/ 与 /ɛ̃/ 在多数口音中已合并，表中保留是为方便对照词典。<br>点击卡片可试听；声音由设备自带的语音包合成，个别设备可能没有法语或中文语音。</p>
+  </section>
+
+  <!-- ② 对照与陷阱 -->
+  <section class="panel" id="panel-bridge">
+    <div class="panel-head">
+      <div>
+        <h2>对照与陷阱</h2>
+        <p class="sub">十一条最值得先弄清的对照。绿色的可以直接搬，橙色的就是「你以为你在说这个音，法国人听成另一个词」。</p>
+      </div>
+    </div>
+    <div class="filters" id="bridgeFilters" role="group">
+      <button class="chip is-on" data-filter="all">全部</button>
+      <button class="chip" data-filter="same">可迁移</button>
+      <button class="chip" data-filter="near">需微调</button>
+      <button class="chip" data-filter="trap">陷阱</button>
+      <button class="chip" data-filter="only">独有</button>
+    </div>
+    <div class="bridge-list" id="bridgeList"></div>
+  </section>
+
+  <!-- ③ 声调与语调 -->
+  <section class="panel" id="panel-tone">
+    <div class="panel-head">
+      <div>
+        <h2>声调与语调</h2>
+        <p class="sub">同样是「高低」，两种语言管的事情完全不同：中文管词义，法语管句子结构。</p>
+      </div>
+    </div>
+
+    <div class="tone-wrap">
+      <article class="tone-card">
+        <h3>中文的调：长在音节上</h3>
+        <p class="sub">每个音节自带一个固定音高轮廓（五度标记法：55 / 35 / 214 / 51），换调就换词。点一行听。</p>
+        <div class="tone-list" id="toneList"></div>
+        <div class="note-box">
+          <b>两条变调</b>
+          <p><strong>上声 + 上声 → 阳平 + 上声。</strong>如「你好 ní hǎo」「很好 hén hǎo」，两个三声连读时前一个变二声；三个三声时按词切分变。</p>
+          <p><strong>「一」和「不」跟着下一个字变调。</strong>一 yī → yì（一个 yí ge 之外一律变）；不 bù → bú（不是 bú shì）。</p>
+        </div>
+      </article>
+
+      <article class="tone-card">
+        <h3>法语的调：长在句子上</h3>
+        <p class="sub">法语没有词义声调；音高随语调起伏，重音落在节奏组最后一个音节，而不是每个词都重。</p>
+        <div class="fr-intonation">
+          <div class="fr-row">
+            <div class="fr-label">陈述 · 降</div>
+            <svg viewBox="0 0 260 70" aria-hidden="true"><path d="M10,20 C60,22 110,26 170,34 C210,40 230,48 250,56" /></svg>
+            <div class="fr-words"><span>un</span><span>petit</span><span class="stress">livre</span></div>
+          </div>
+          <div class="fr-row">
+            <div class="fr-label">疑问 · 升</div>
+            <svg viewBox="0 0 260 70" aria-hidden="true"><path d="M10,48 C60,46 100,42 150,34 C190,26 220,18 250,8" /></svg>
+            <div class="fr-words"><span>un</span><span class="stress">livre</span><span class="q">?</span></div>
+          </div>
+        </div>
+        <div class="note-box">
+          <b>你可能会犯的三件事</b>
+          <p>1. 每个词都重读。法语不是这样：un、petit、livre 里只有 livre 的 li 重，前面几拍要轻、要匀。</p>
+          <p>2. 一句话里音高乱飞。法语陈述句句末往下落，别上扬。</p>
+          <p>3. 用错疑问句的调。法语提问主要靠句法（est-ce que / 倒装）或句末升调，不是全靠「上扬」（中文也有句末语气词「吗」）。</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="note-box wide">
+      <b>一句话记住这节</b>
+      <p>中文：一块一块的高高低低，落在一个音节上。法语：一串平稳的音，只在组的末尾点一下头。</p>
+    </div>
+  </section>
+
+  <!-- ④ 拼写解码 -->
+  <section class="panel" id="panel-spell">
+    <div class="panel-head">
+      <div>
+        <h2>拼写解码</h2>
+        <p class="sub">拼音所见即所读；法语拼写是「历史地图」，得靠规则还原。下面是最常用的字母—音对应，按读音分组。</p>
+      </div>
+    </div>
+    <div class="filters" id="spellFilters" role="group">
+      <button class="chip is-on" data-group="all">全部</button>
+      <button class="chip" data-group="元音组合">元音组合</button>
+      <button class="chip" data-group="辅音">辅音字母</button>
+      <button class="chip" data-group="词尾">词尾哑音</button>
+      <button class="chip" data-group="连诵">连诵 liaison</button>
+    </div>
+    <div class="spell-wrap" id="spellList"></div>
+    <p class="footnote">规则只是起点：法语有大量例外（如 ville [vil]、mille [mil] 里的 ill 读 /il/ 而非 /ij/）。遇到例外就把它当成新单词记，不要硬套。</p>
+  </section>
+
+  <!-- ⑤ 听辨练习 -->
+  <section class="panel" id="panel-quiz">
+    <div class="panel-head">
+      <div>
+        <h2>听辨练习</h2>
+        <p class="sub">听完再选，别靠拼写猜。答完会给出音标和关键差别。共 8 题，来自上面讲过的对立。</p>
+      </div>
+    </div>
+    <div class="quiz" id="quiz">
+      <div class="quiz-top">
+        <span class="quiz-progress" id="quizProgress">第 1 / 8 题</span>
+        <span class="quiz-score" id="quizScore">0 分</span>
+      </div>
+      <div class="quiz-stage">
+        <button class="quiz-play" id="quizPlay" aria-label="播放">
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>
+        </button>
+        <p class="quiz-hint" id="quizHint">点播放，你听到的是哪一个？</p>
+      </div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-fb" id="quizFb" aria-live="polite"></div>
+      <div class="quiz-result" id="quizResult" hidden></div>
+    </div>
+    <p class="footnote">语音来自设备自带语音合成，不是真人录音；如果设备没装法语语音包，播放会失败并提示，此时可改用屏幕阅读器的朗读。</p>
+  </section>
+
+  <!-- 其他板块占位 -->
+  <section class="soon">
+    <h3>这块地图还会长出来</h3>
+    <div class="soon-grid">
+      <div class="soon-card"><span class="soon-tag">下一板块</span><b>词汇对照</b><p>同源词与「假朋友」：法语里长得像英语、意思却不同的词，以及中文母语者的记词顺序。</p></div>
+      <div class="soon-card"><span class="soon-tag">之后</span><b>语法对比</b><p>量词/冠词、语序、时态：中文没有的形态变化，法语怎么靠位置和助词表达。</p></div>
+      <div class="soon-card"><span class="soon-tag">之后</span><b>情景句型</b><p>点餐、问路、自我介绍：按对话场景组织的句型和替换练习。</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p><b>语镜</b> · 中文 ⇄ 法语发音对照 · 第 1 模块</p>
+  <p>记音以标准普通话（北京音）与现代标准法语（法国北部/巴黎口音）为准。音标写法接近严肃词典与教学材料里的通行做法；法语口音差异很大，遇到具体词以词典音频为准。</p>
+</footer>
+
+<!-- 详情抽屉 -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<aside class="sheet" id="sheet" aria-modal="true" role="dialog" hidden>
+  <button class="sheet-close" id="sheetClose" aria-label="关闭">×</button>
+  <div class="sheet-body" id="sheetBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
