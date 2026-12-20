@@ -367,6 +367,248 @@
     res.querySelector('.quiz-again').addEventListener('click', quizStart);
   }
 
+  /* ================= ⑥ 个人语料库 ================= */
+  const CORPUS_KEY = 'yujing.personal-corpus.v1';
+  const corpusInput = $('#corpusInput');
+  const corpusFrench = $('#corpusFrench');
+  let corpusItems = readCorpus();
+  let corpusCurrent = null;
+  let corpusContext = 'casual';
+  let corpusMatched = false;
+
+  function readCorpus() {
+    try {
+      const saved = localStorage.getItem(CORPUS_KEY);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (err) { /* ignore corrupt local data and restore examples */ }
+    return JSON.parse(JSON.stringify(SEED_CORPUS));
+  }
+
+  function writeCorpus() {
+    try {
+      localStorage.setItem(CORPUS_KEY, JSON.stringify(corpusItems));
+      renderCorpusShelf();
+      return true;
+    } catch (err) {
+      toast('浏览器没有可用的本地储存空间');
+      return false;
+    }
+  }
+
+  function normCorpus(s) {
+    return String(s || '').toLowerCase().replace(/[\s，。！？、；：,.!?;:「」『』“”‘’"']/g, '');
+  }
+
+  function matchCorpus(text) {
+    const q = normCorpus(text);
+    if (!q) return null;
+    let best = null;
+    let score = 0;
+    for (const item of corpusItems) {
+      const candidates = [item.title, item.chinese].concat(item.keys || []);
+      let local = 0;
+      for (const raw of candidates) {
+        const token = normCorpus(raw);
+        if (!token || token.length < 2) continue;
+        if (q === token) local = Math.max(local, 100 + token.length);
+        else if (q.includes(token)) local = Math.max(local, 20 + token.length);
+        else if (token.includes(q) && q.length >= 3) local = Math.max(local, 10 + q.length);
+      }
+      // 对「冷、热乎、想吃」这组意思要求至少两项同时出现，避免只因「今天」误命中。
+      if (item.id === 'cold-and-warm-food') {
+        const cold = /冷|冻|寒/.test(q);
+        const food = /吃|喝|热乎|热的东西|暖和/.test(q);
+        if (cold && food) local = Math.max(local, 80);
+      }
+      if (local > score) { score = local; best = item; }
+    }
+    return score >= 12 ? best : null;
+  }
+
+  function activeVariant(item, context) {
+    return item && item.variants
+      ? (item.variants.find((v) => v.context === context) || item.variants[0] || null)
+      : null;
+  }
+
+  function renderCorpusContexts() {
+    $('#corpusContexts').innerHTML = CORPUS_CONTEXTS.map((c) =>
+      '<button class="context-chip' + (c.id === corpusContext ? ' is-on' : '') + '" data-context="' + c.id + '">'
+      + '<span>' + c.icon + '</span>' + esc(c.label) + '</button>'
+    ).join('');
+  }
+
+  function renderPatterns(variant) {
+    const el = $('#corpusPatterns');
+    const patterns = variant && variant.patterns ? variant.patterns : [];
+    if (!patterns.length) {
+      el.innerHTML = '<div class="pattern-empty">保存后可以继续给这条表达补充固定搭配和句型。</div>';
+      return;
+    }
+    el.innerHTML = '<div class="pattern-head"><span>这句里可以带走的表达</span><span class="pattern-count">' + patterns.length + '</span></div>'
+      + patterns.map((p) => '<article class="pattern-card">'
+        + '<div class="pattern-form-row"><b>' + esc(p.form) + '</b>'
+        + (p.example ? '<button class="pattern-say" data-play="' + esc(p.example) + '" data-lang="fr-FR" aria-label="播放例句">▶</button>' : '')
+        + '</div><p>' + esc(p.meaning) + '</p>'
+        + (p.example ? '<div class="pattern-example">' + esc(p.example) + '</div>' : '')
+        + '</article>').join('');
+  }
+
+  function renderCorpusResult(item, matched) {
+    corpusCurrent = item ? item.id : null;
+    corpusMatched = !!matched;
+    const v = activeVariant(item, corpusContext);
+    if (item && v) {
+      $('#corpusResultTitle').textContent = item.title;
+      corpusFrench.value = v.french || '';
+      $('#corpusRegister').textContent = v.note || '这条表达可以继续按自己的习惯修改。';
+      $('#corpusState').textContent = matched ? '匹配到个人语料' : '正在编辑';
+      $('#corpusState').className = 'corpus-state ' + (matched ? 'is-match' : '');
+      $('#corpusDelete').hidden = false;
+      const source = item.source;
+      $('#corpusSource').innerHTML = source
+        ? '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">参考：' + esc(source.label) + ' ↗</a>'
+        : '';
+      renderPatterns(v);
+      $('#corpusSave').textContent = matched ? '保存我的修改' : '保存到我的语料';
+    } else {
+      $('#corpusResultTitle').textContent = '还没收录这句话';
+      corpusFrench.value = '';
+      $('#corpusRegister').textContent = '可以先把你想说的法语写在这里，再保存。以后这句就会成为你的个人语料。';
+      $('#corpusState').textContent = corpusInput.value.trim() ? '新表达' : '等你写一句';
+      $('#corpusState').className = 'corpus-state';
+      $('#corpusDelete').hidden = true;
+      $('#corpusSource').innerHTML = '';
+      renderPatterns(null);
+      $('#corpusSave').textContent = '保存到我的语料';
+    }
+  }
+
+  function loadCorpusItem(item) {
+    if (!item) return;
+    corpusInput.value = item.chinese || item.title || '';
+    const v = activeVariant(item, corpusContext) || item.variants[0];
+    if (v) corpusContext = v.context || corpusContext;
+    renderCorpusContexts();
+    renderCorpusResult(item, false);
+  }
+
+  function updateCorpusFromInput() {
+    const item = matchCorpus(corpusInput.value);
+    renderCorpusResult(item, !!item);
+  }
+
+  function renderCorpusShelf() {
+    $('#corpusCount').textContent = corpusItems.length + (corpusItems.length === 1 ? ' 条' : ' 条');
+    const el = $('#corpusEntries');
+    if (!corpusItems.length) {
+      el.innerHTML = '<div class="corpus-empty">还没有保存的表达。写一句中文试试吧。</div>';
+      return;
+    }
+    el.innerHTML = corpusItems.map((item) => {
+      const v = activeVariant(item, corpusContext) || item.variants[0];
+      return '<article class="corpus-entry" data-entry="' + esc(item.id) + '">'
+        + '<button class="corpus-entry-main" data-open-entry="' + esc(item.id) + '">'
+        + '<span class="entry-top"><b>' + esc(item.title || item.chinese || '未命名表达') + '</b>'
+        + '<span>' + esc((v && v.label) || '我的表达') + '</span></span>'
+        + '<span class="entry-zh">' + esc(item.chinese || '') + '</span>'
+        + '<span class="entry-fr">' + esc((v && v.french) || '') + '</span></button>'
+        + '<button class="entry-delete" data-delete-entry="' + esc(item.id) + '" aria-label="删除 ' + esc(item.title || '表达') + '">×</button>'
+        + '</article>';
+    }).join('');
+  }
+
+  renderCorpusContexts();
+  renderCorpusShelf();
+  renderCorpusResult(null, false);
+
+  $('#corpusContexts').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-context]');
+    if (!b) return;
+    corpusContext = b.dataset.context;
+    renderCorpusContexts();
+    const item = corpusCurrent ? corpusItems.find((x) => x.id === corpusCurrent) : matchCorpus(corpusInput.value);
+    renderCorpusResult(item || null, !!item && corpusMatched);
+  });
+
+  corpusInput.addEventListener('input', updateCorpusFromInput);
+  $$('.corpus-example').forEach((b) => b.addEventListener('click', () => {
+    corpusInput.value = b.dataset.example;
+    updateCorpusFromInput();
+  }));
+
+  $('#corpusPlay').addEventListener('click', () => {
+    const text = corpusFrench.value.trim();
+    if (text) speak(text, 'fr-FR', $('#corpusPlay'));
+    else toast('先写下一句法语表达');
+  });
+
+  corpusFrench.addEventListener('input', () => {
+    $('#corpusState').textContent = '已编辑 · 尚未保存';
+    $('#corpusState').className = 'corpus-state is-dirty';
+  });
+
+  $('#corpusSave').addEventListener('click', () => {
+    const chinese = corpusInput.value.trim();
+    const french = corpusFrench.value.trim();
+    if (!chinese || !french) {
+      toast('先写下中文原意和法语表达');
+      return;
+    }
+    let item = corpusCurrent ? corpusItems.find((x) => x.id === corpusCurrent) : null;
+    if (!item) {
+      item = {
+        id: 'custom-' + Date.now().toString(36),
+        title: chinese.length > 18 ? chinese.slice(0, 18) + '…' : chinese,
+        chinese,
+        keys: [chinese],
+        variants: []
+      };
+      corpusItems.unshift(item);
+      corpusCurrent = item.id;
+    }
+    item.chinese = chinese;
+    if (!item.title || item.id.indexOf('custom-') === 0) item.title = chinese.length > 18 ? chinese.slice(0, 18) + '…' : chinese;
+    const old = item.variants.find((v) => v.context === corpusContext);
+    const label = (CORPUS_CONTEXTS.find((c) => c.id === corpusContext) || {}).label || '我的表达';
+    if (old) {
+      old.french = french;
+      old.label = label;
+    } else {
+      item.variants.push({ context: corpusContext, label, french, note: '这是你保存的个人表达。', patterns: [] });
+    }
+    if (writeCorpus()) {
+      renderCorpusResult(item, false);
+      $('#corpusState').textContent = '已保存在这台设备';
+      $('#corpusState').className = 'corpus-state is-match';
+      $('#corpusSave').textContent = '保存我的修改';
+      toast('已保存在这台设备');
+    }
+  });
+
+  function deleteCorpus(id) {
+    const item = corpusItems.find((x) => x.id === id);
+    if (!item) return;
+    corpusItems = corpusItems.filter((x) => x.id !== id);
+    writeCorpus();
+    if (corpusCurrent === id) {
+      corpusCurrent = null;
+      renderCorpusResult(null, false);
+    }
+    toast('这条表达已删除');
+  }
+
+  $('#corpusDelete').addEventListener('click', () => { if (corpusCurrent) deleteCorpus(corpusCurrent); });
+  $('#corpusEntries').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-delete-entry]');
+    if (del) { deleteCorpus(del.dataset.deleteEntry); return; }
+    const open = e.target.closest('[data-open-entry]');
+    if (open) loadCorpusItem(corpusItems.find((x) => x.id === open.dataset.openEntry));
+  });
+
   /* ================= 顶部标签 ================= */
   const tabs = $$('.tab');
   $$('.panel').forEach((p) => { p.style.scrollMarginTop = '116px'; });

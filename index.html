@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>语镜 · 中文 ⇄ 法语 发音对照</title>
+<title>语镜 · 中文 ⇄ 法语 发音与个人表达</title>
 <meta name="description" content="用母语当镜子学外语：普通话与法语的音系地图、易混陷阱、声调与语调、拼写解码与听辨练习。">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -21,6 +21,7 @@
       <button class="tab" data-tab="tone">声调与语调</button>
       <button class="tab" data-tab="spell">拼写解码</button>
       <button class="tab" data-tab="quiz">听辨练习</button>
+      <button class="tab" data-tab="corpus">我的语料</button>
     </nav>
   </div>
 </header>
@@ -102,7 +103,7 @@
         <div class="grid" id="gridFrVowels"></div>
       </article>
     </div>
-    <p class="footnote">法语元音 16 = 口腔元音 12 + 鼻化元音 4。现代法语里 /ɑ/ 与 /a/、/œ̃/ 与 /ɛ̃/ 在多数口音中已合并，表中保留是为方便对照词典。<br>点击卡片可试听；声音由设备自带的语音包合成，个别设备可能没有法语或中文语音。</p>
+    <p class="footnote">法语元音 16 = 口腔元音 12 + 鼻化元音 4。现代法语里 /ɑ/ 与 /a/、/œ̃/ 与 /ɛ̃/ 在多数口音中已合并，表中保留是为方便对照词典。<br>点击卡片可试听；网页优先播放预生成的中文和法语音频。</p>
   </section>
 
   <!-- ② 对照与陷阱 -->
@@ -216,10 +217,73 @@
       <div class="quiz-fb" id="quizFb" aria-live="polite"></div>
       <div class="quiz-result" id="quizResult" hidden></div>
     </div>
-    <p class="footnote">语音来自设备自带语音合成，不是真人录音；如果设备没装法语语音包，播放会失败并提示，此时可改用屏幕阅读器的朗读。</p>
+    <p class="footnote">听辨练习播放网页内置的预生成音频；播放按钮点一下即可重听。</p>
   </section>
 
-  <!-- 其他板块占位 -->
+  <!-- ⑥ 个人语料库 -->
+  <section class="panel" id="panel-corpus">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">板块二 · 你的法语</p>
+        <h2>把脑子里的那句话，变成你会说的法语。</h2>
+        <p class="sub">先记住你真正想表达的意思，再选法语里的说法和语气。写进语料库后，下次就能直接找回来。</p>
+        <div class="voice-basis"><b>你的语气基准</b><span>正式场合礼貌、温柔、克制；朋友聚会活泼、大胆、放得开。每条表达都可以自己改。</span></div>
+      </div>
+    </div>
+
+    <div class="corpus-layout">
+      <section class="corpus-compose" aria-label="表达转换">
+        <div class="corpus-compose-top">
+          <span class="corpus-step">01 / 你的原意</span>
+          <span class="local-mark">只保存在这台设备</span>
+        </div>
+        <label class="corpus-label" for="corpusInput">脑子里蹦出来的中文</label>
+        <textarea id="corpusInput" rows="3" placeholder="比如：今天天儿可真冷啊，我想吃点热乎的东西！"></textarea>
+        <div class="corpus-context-head">
+          <span class="corpus-label">这句话要用在什么场合？</span>
+          <span class="corpus-context-note">语气会跟着变</span>
+        </div>
+        <div class="corpus-contexts" id="corpusContexts"></div>
+        <div class="corpus-hints">
+          <span>试试</span>
+          <button class="corpus-example" data-example="我有时候会叫我的猫“小臭猫”：它淘气得让我头疼，但我又特别喜欢它。">小臭猫</button>
+          <button class="corpus-example" data-example="今天天儿可真冷啊，我想吃点热乎的东西！">天冷，想吃热乎的</button>
+        </div>
+      </section>
+
+      <section class="corpus-result" aria-label="法语表达">
+        <div class="corpus-compose-top">
+          <span class="corpus-step">02 / 你的法语说法</span>
+          <span class="corpus-state" id="corpusState">等你写一句</span>
+        </div>
+        <div class="corpus-result-title" id="corpusResultTitle">先写下原意</div>
+        <div class="corpus-french-wrap">
+          <textarea id="corpusFrench" rows="3" placeholder="匹配到语料后会显示表达；也可以在这里自己写。" aria-label="可编辑的法语表达"></textarea>
+          <button class="corpus-play" id="corpusPlay" aria-label="播放法语发音">▶</button>
+        </div>
+        <p class="corpus-register" id="corpusRegister">表达会按场合调整。这里先放入几条可体验的个人语料。</p>
+        <div class="corpus-actions">
+          <button class="corpus-save" id="corpusSave">保存到我的语料</button>
+          <button class="corpus-delete" id="corpusDelete" hidden>删除这条</button>
+        </div>
+        <div class="corpus-patterns" id="corpusPatterns"></div>
+        <div class="corpus-source" id="corpusSource"></div>
+      </section>
+    </div>
+
+    <section class="corpus-shelf">
+      <div class="corpus-shelf-head">
+        <div><span class="corpus-step">03 / 越用越像你</span><h3>我的表达</h3></div>
+        <span class="corpus-count" id="corpusCount">0 条</span>
+      </div>
+      <p class="sub">语料保存在当前浏览器的本地空间。你可以改法语、保留常用说法，或删掉不再想用的条目。</p>
+      <div class="corpus-entries" id="corpusEntries"></div>
+    </section>
+
+    <p class="footnote">当前原型会自动匹配已收录的示例。没命中的新句子可以直接写法语并保存；接入真正理解上下文的 AI 生成需要后续加服务端接口。</p>
+  </section>
+
+  <!-- 后续板块占位 -->
   <section class="soon">
     <h3>这块地图还会长出来</h3>
     <div class="soon-grid">
@@ -247,6 +311,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="data.js"></script>
+<script src="corpus.js"></script>
 <script src="audio.js"></script>
 <script src="app.js"></script>
 </body>

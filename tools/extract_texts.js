@@ -7,7 +7,8 @@ const path = require('path');
 const vm = require('vm');
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'data.js'), 'utf8')
-  + '\n;globalThis.__d = { ZH_INITIALS, ZH_FINALS, FR_CONSONANTS, FR_VOWELS, BRIDGES, TONES, SPELLING, BRIDGE_SAY, QUIZ };';
+  + '\n' + fs.readFileSync(path.join(__dirname, '..', 'corpus.js'), 'utf8')
+  + '\n;globalThis.__d = { ZH_INITIALS, ZH_FINALS, FR_CONSONANTS, FR_VOWELS, BRIDGES, TONES, SPELLING, BRIDGE_SAY, QUIZ, SEED_CORPUS };';
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(src, sandbox);
@@ -42,6 +43,14 @@ sandbox.QUIZ.forEach((q) => {
   const bucket = q.lang === 'zh' ? addZh : addFr;
   bucket(q.a.t);
   bucket(q.b.t);
+});
+
+// 个人语料库里的法语表达
+sandbox.SEED_CORPUS.forEach((entry) => {
+  entry.variants.forEach((v) => {
+    addFr(v.french);
+    (v.patterns || []).forEach((p) => addFr(p.example));
+  });
 });
 
 // 首页「先收下这九个」的 pill
