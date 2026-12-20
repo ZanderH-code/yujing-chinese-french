@@ -524,7 +524,14 @@
       if (token !== genToken) { window.clearInterval(elapsedTimer); return; }
       setState('生成中… ' + Math.round((Date.now() - started) / 1000) + 's', 'is-loading');
     }, 1000);
+    current = null;
     $('#corpusResultTitle').textContent = '正在按「' + ((CORPUS_CONTEXTS.find((c) => c.id === ctx) || {}).label || '') + '」的语气写…（约十秒）';
+    corpusFrench.value = '';
+    $('#corpusRegister').textContent = '这一句正在生成，稍等一下。';
+    $('#corpusCaution').hidden = true;
+    $('#corpusPatterns').innerHTML = '';
+    $('#corpusSource').innerHTML = '';
+    $('#corpusDelete').hidden = true;
 
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), 30000);
